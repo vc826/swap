@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JjLiveFace AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263650;--muted:#9aa9c2;--accent:#7c5cff;--cyan:#42d6cb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1a2350 0,transparent 35%),var(--bg);color:#f4f7ff;font:15px/1.5 Inter,system-ui,sans-serif}
+header{max-width:1120px;margin:auto;padding:28px 24px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.6px}.brand span{color:var(--cyan)}.pill{border:1px solid #34506b;border-radius:99px;padding:6px 11px;color:#a9c8df;font-size:12px}
+main{max-width:1120px;margin:20px auto;padding:0 24px 60px}.hero{padding:28px 0 24px}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.05;letter-spacing:-1.8px;margin:0 0 12px}.hero p{color:var(--muted);max-width:650px;margin:0}
+.tabs{display:flex;gap:8px;margin:22px 0}.tab{border:1px solid var(--line);background:#111a2b;color:#dce6f6;padding:10px 16px;border-radius:12px;cursor:pointer}.tab.active{background:var(--accent);border-color:var(--accent);color:white}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:linear-gradient(145deg,#141f33,#0e1727);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}.card h2{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+label{display:block;font-size:13px;color:#c4d1e5;margin:14px 0 7px}input[type=file]{width:100%;padding:12px;background:#0a1220;border:1px dashed #425674;border-radius:12px;color:#c5d2e6}
+button.primary{width:100%;border:0;border-radius:12px;background:linear-gradient(90deg,var(--accent),#4e8cff);padding:13px;color:white;font-weight:700;cursor:pointer;margin-top:16px}button:disabled{opacity:.45;cursor:not-allowed}
+.consent{display:flex;gap:9px;align-items:flex-start;color:#aebbd0;font-size:12px;margin-top:15px}.consent input{margin-top:3px}
+.preview{min-height:260px;background:#08111e;border:1px solid #24334b;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#73839e;text-align:center;padding:12px}.preview img,.preview video{max-width:100%;max-height:460px;border-radius:10px}
+.status{font-size:13px;color:var(--cyan);margin-top:12px;min-height:22px;white-space:pre-wrap}.hidden{display:none!important}.note{color:#7f91ad;font-size:12px;margin-top:14px}
+#liveVideo{width:100%;background:#050a12;border-radius:12px;max-height:420px;object-fit:contain}
+@media(max-width:760px){.layout{grid-template-columns:1fr}header{padding:20px}.hero{padding-top:12px}main{padding:0 16px 40px}}
+</style>
+</head>
+<body>
+<header><div class="brand">JjLiveFace <span>AI</span></div><div class="pill">Cloud-powered · No user GPU required</div></header>
+<main>
+<section class="hero"><h1>Meet your new face.<br><span style="color:var(--cyan)">In every frame.</span></h1><p>Swap faces in photos, videos, or a live camera session. Processing runs in the cloud, so your device does not need a dedicated GPU.</p></section>
+<div class="tabs"><button class="tab active" data-tab="photo">Photo swap</button><button class="tab" data-tab="video">Video swap</button><button class="tab" data-tab="live">Live camera</button></div>
+
+<section id="photo" class="layout">
+<div class="card"><h2>Photo face swap</h2><p class="sub">Choose the target photo, then the face to use.</p>
+<label>Target photo</label><input id="photoTarget" type="file" accept="image/*">
+<label>Face photo</label><input id="photoFace" type="file" accept="image/*">
+<label class="consent"><input id="photoConsent" type="checkbox"><span>I own these images or have permission from the people shown. I will not use this tool for deceptive impersonation.</span></label>
+<button id="photoGo" class="primary">Create face swap</button><div id="photoStatus" class="status"></div></div>
+<div class="card"><h2>Result</h2><p class="sub">Your generated image will appear here.</p><div id="photoResult" class="preview">Your result preview</div></div>
+</section>
+
+<section id="video" class="layout hidden">
+<div class="card"><h2>Video face swap</h2><p class="sub">Upload a video and a permitted reference face image.</p>
+<label>Target video</label><input id="videoTarget" type="file" accept="video/*">
+<label>Face photo</label><input id="videoFace" type="file" accept="image/*">
+<label class="consent"><input id="videoConsent" type="checkbox"><span>I have permission to use the people and media in these files.</span></label>
+<button id="videoGo" class="primary">Process video</button><div id="videoStatus" class="status"></div></div>
+<div class="card"><h2>Video result</h2><p class="sub">The completed video will appear here.</p><div id="videoResult" class="preview">Your video preview</div></div>
+</section>
+
+<section id="live" class="layout hidden">
+<div class="card"><h2>Live face swap</h2><p class="sub">Choose a reference face and start a metered live session.</p>
+<label>Reference face photo</label><input id="liveFace" type="file" accept="image/*">
+<label>Session length</label><select id="liveDuration" style="width:100%;padding:12px;background:#0a1220;color:white;border:1px solid #425674;border-radius:12px"><option value="1">1 minute</option><option value="3" selected>3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option></select>
+<label class="consent"><input id="liveConsent" type="checkbox"><span>I have permission to use this face and understand that live processing may incur provider charges.</span></label>
+<button id="liveStart" class="primary">Start live swap</button><button id="liveStop" class="primary" style="background:#29364d" disabled>Stop session</button><div id="liveStatus" class="status"></div></div>
+<div class="card"><h2>Live output</h2><p class="sub">Allow camera access when your browser asks.</p><div class="preview"><video id="liveVideo" autoplay playsinline muted></video></div>
+<div id="obsPanel" class="note hidden" style="padding:12px;border:1px solid #263650;border-radius:12px;margin-top:12px">
+<strong style="color:#f4f7ff">OBS / Zoom output</strong><p>Open this URL as an OBS Browser Source, then start OBS Virtual Camera and select it in Zoom.</p>
+<input id="obsUrl" readonly style="width:100%;padding:10px;background:#0a1220;color:#dce6f6;border:1px solid #425674;border-radius:8px">
+<button id="copyObs" class="primary" style="margin-top:8px">Copy OBS source URL</button><p id="obsStatus">Waiting for OBS to connect…</p></div></div>
+</section>
+<p class="note">For adults and consenting participants only. Do not upload intimate imagery, impersonate someone, or create misleading content. Uploaded assets are handled by the configured processing provider; review its privacy and retention terms before production use.</p>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["photo","video","live"].forEach(x=>$(x).classList.toggle("hidden",x!==b.dataset.tab));});
+async function api(url,opts={}){const r=await fetch(url,opts);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||"Request failed");return d}
+async function poll(job,statusEl){let url=job.status_url;for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,2500));let s=await api("/api/jobs/"+encodeURIComponent(job.id)+"?status_url="+encodeURIComponent(url));statusEl.textContent="Processing: "+s.status;if(s.status==="succeeded")return s;if(s.status==="failed")throw new Error(s.error?.message||"Processing failed");}throw new Error("Processing timed out. Check again later.");}
+async function uploadSwap(kind,target,face,consent,status,result){if(!target||!face)throw new Error("Choose both files first.");if(!consent)throw new Error("Please confirm you have permission to use these files.");status.textContent="Uploading files securely…";result.textContent="Processing…";const fd=new FormData();fd.append("target",target);fd.append("face",face);const job=await api("/api/swap-"+kind,{method:"POST",headers:{"consent":"true"},body:fd});status.textContent="Job queued…";const done=await poll(job,status);if(!done.output_url)throw new Error("Provider completed the job but returned no output URL.");result.innerHTML=kind==="image"?`<img alt="Generated face swap" src="${done.output_url}">`:`<video controls src="${done.output_url}"></video>`;status.textContent="Completed. Provider charge: "+(done.charged_usd??"shown in provider dashboard");}
+$("photoGo").onclick=async()=>{const b=$("photoGo");b.disabled=true;try{await uploadSwap("image",$("photoTarget").files[0],$("photoFace").files[0],$("photoConsent").checked,$("photoStatus"),$("photoResult"));}catch(e){$("photoStatus").textContent=e.message;$("photoResult").textContent="No result yet";}finally{b.disabled=false}};
+$("videoGo").onclick=async()=>{const b=$("videoGo");b.disabled=true;try{await uploadSwap("video",$("videoTarget").files[0],$("videoFace").files[0],$("videoConsent").checked,$("videoStatus"),$("videoResult"));}catch(e){$("videoStatus").textContent=e.message;$("videoResult").textContent="No result yet";}finally{b.disabled=false}};
+let live=null, camera=null, stopUrl=null, swap=null, obsSocket=null, obsPeer=null, obsRoom=null;
+function stopObsBridge(){if(obsPeer){obsPeer.close();obsPeer=null;}if(obsSocket){obsSocket.close();obsSocket=null;}obsRoom=null;$("obsPanel").classList.add("hidden");}
+async function startObsBridge(stream){
+  const roomData=await api("/api/obs-room",{method:"POST"});obsRoom=roomData.room;
+  const fullUrl=new URL(roomData.obs_url,location.origin).href;$("obsUrl").value=fullUrl;$("obsPanel").classList.remove("hidden");
+  const wsProto=location.protocol==="https:"?"wss:":"ws:";
+  obsSocket=new WebSocket(`${wsProto}//${location.host}/ws/obs/${encodeURIComponent(obsRoom)}/sender`);
+  obsPeer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  stream.getTracks().forEach(track=>obsPeer.addTrack(track,stream));
+  obsPeer.onicecandidate=e=>{if(e.candidate&&obsSocket?.readyState===WebSocket.OPEN)obsSocket.send(JSON.stringify({type:"candidate",candidate:e.candidate}));};
+  obsSocket.onopen=()=>{$("obsStatus").textContent="OBS source URL ready. Add it as a Browser Source in OBS.";};
+  obsSocket.onmessage=async e=>{const m=JSON.parse(e.data);try{if(m.type==="ready"){const offer=await obsPeer.createOffer();await obsPeer.setLocalDescription(offer);obsSocket.send(JSON.stringify({type:"offer",sdp:obsPeer.localDescription}));}else if(m.type==="answer"){await obsPeer.setRemoteDescription(m.sdp);}else if(m.type==="candidate"&&m.candidate){await obsPeer.addIceCandidate(m.candidate);}}catch(err){$("obsStatus").textContent="OBS connection error: "+err.message;}};
+  obsSocket.onclose=()=>{$("obsStatus").textContent="OBS signaling disconnected. Re-open the Browser Source to reconnect.";};
+}
+$("copyObs").onclick=()=>{if($("obsUrl").value)navigator.clipboard.writeText($("obsUrl").value).then(()=>$("obsStatus").textContent="OBS source URL copied.");};
+$("liveStart").onclick=async()=>{const b=$("liveStart");b.disabled=true;try{const face=$("liveFace").files[0];if(!face)throw new Error("Choose a reference face photo.");if(!$("liveConsent").checked)throw new Error("Please confirm permission.");$("liveStatus").textContent="Requesting camera access…";camera=await navigator.mediaDevices.getUserMedia({video:{width:1088,height:624,frameRate:25},audio:false});const fd=new FormData();fd.append("face",face);const s=await api("/api/live-session?duration_minutes="+$("liveDuration").value,{method:"POST",headers:{"consent":"true"},body:fd});stopUrl=s.stop_url;const mod=await import(s.sdk_url);swap=await mod.startRealtimeSwap({session:s.session,referenceImage:s.reference_image,prompt:s.prompt,camera:()=>camera,onState:state=>{$("liveStatus").textContent="Live status: "+state}});$("liveVideo").srcObject=swap.stream;await startObsBridge(swap.stream);$("liveStop").disabled=false;$("liveStatus").textContent="Live session started. Remember to stop it when finished.";}catch(e){$("liveStatus").textContent=e.message;if(stopUrl){try{await api("/api/live-stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stop_url:stopUrl})});}catch(_){}}stopUrl=null;if(camera){camera.getTracks().forEach(t=>t.stop());camera=null;}b.disabled=false;}};
+$("liveStop").onclick=stopLive;
+async function stopLive(){ $("liveStop").disabled=true;stopObsBridge();try{if(stopUrl)await api("/api/live-stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stop_url:stopUrl})});$("liveStatus").textContent="Session stopped.";}catch(e){$("liveStatus").textContent="Stop warning: "+e.message;}finally{if(camera)camera.getTracks().forEach(t=>t.stop());camera=null;swap=null;stopUrl=null;$("liveVideo").srcObject=null;$("liveStart").disabled=false;}}
+window.addEventListener("beforeunload",()=>{stopObsBridge();if(camera)camera.getTracks().forEach(t=>t.stop());if(stopUrl)navigator.sendBeacon("/api/live-stop",new Blob([JSON.stringify({stop_url:stopUrl})],{type:"application/json"}));});
+</script>
+</body></html>
